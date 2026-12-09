@@ -1,3 +1,21 @@
+# Corne tenting stand
+
+[Model in the viewer](../viewer.html?model=models/corne_tent_stand_20deg.stl)
+
+An open wedge that tents one 6-column Corne half at 20°: the inner (thumb) edge
+sits 51 mm up, and an 8 mm lip on the low outer edge stops the half sliding off.
+It holds the board by its underside, not its outline, so any half up to 140 mm
+across fits; the Keebart Corne v4 half used elsewhere here is 136.4 × 95.6 mm.
+No magnets, no supports.
+
+- `corne_tent_stand_20deg.stl`: one stand, 136 × 80 × 51 mm. Print two and turn
+  one around for the other half.
+- `corne_tent_stand_a1mini_bambu.3mf`: Bambu Studio project for the A1 mini with
+  both stands on one plate (0.20 mm Strength, 6 walls, 25 % infill, no supports).
+
+Stick rubber feet underneath; rubber or felt on the rib tops adds grip. This is
+a CAD prototype that has not yet been printed.
+
 # Flat and suspended attachment
 
 [New model page](../dual.html) · [Print and fit guide](../cad/outputs/corne_dual/README.md)

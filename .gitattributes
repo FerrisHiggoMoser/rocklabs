@@ -1,5 +1,6 @@
 # CAD exports are opaque artifacts; preserve exporter/source bytes verbatim.
 *.stl binary
+*.3mf binary
 *.step binary -whitespace
 cad/outputs/** linguist-generated
 models/*.stl linguist-generated
