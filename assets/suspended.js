@@ -12,8 +12,8 @@ const files = {
   suspended: [...components, ['keyboard_reference', 'dedfd9'], ['keycaps_reference', 'b7bdb2']]
     .map(([name, color]) => `suspended_${name}.stl|${color}`),
   attachment: components.map(([name, color]) => `preview_${name}.stl|${color}`),
-  print: ['print_plate.stl|aaba96'],
-  coupon: ['fit_coupon.stl|aaba96'],
+  print: ['print_plate.stl|b4b4b4'],
+  coupon: ['fit_coupon.stl|b4b4b4'],
 };
 const captions = {
   suspended: 'Illustrative 35° keyboard tent, with the puck tilted another 15° toward the keyboard. Green: new attachment. Pale: reference Corne and keys. Your suspension hardware is not modeled.',

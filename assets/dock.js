@@ -5,16 +5,16 @@ const openViewer = document.getElementById('open-viewer');
 const buttons = [...document.querySelectorAll('[data-mode]')];
 const files = {
   assembly: [
-    'corne_puck_dock_print.stl|aaba96',
-    'corne_puck_dock_preview_puck.stl|434a49',
-    'corne_puck_dock_preview_sensor.stl|222827',
+    'corne_puck_dock_print.stl|b4b4b4',
+    'corne_puck_dock_preview_puck.stl|484848',
+    'corne_puck_dock_preview_sensor.stl|272727',
     'corne_puck_dock_preview_feet.stl|333333',
-    'corne_puck_dock_preview_hardware.stl|a8aaa5',
-    'corne_puck_dock_preview_keyboard_reference.stl|dedfd9',
-    'corne_puck_dock_preview_keycaps_reference.stl|b7bdb2',
+    'corne_puck_dock_preview_hardware.stl|a9a9a9',
+    'corne_puck_dock_preview_keyboard_reference.stl|dedede',
+    'corne_puck_dock_preview_keycaps_reference.stl|bbbbbb',
   ],
-  dock: ['corne_puck_dock_print.stl|aaba96'],
-  coupon: ['corne_puck_dock_fit_coupon.stl|aaba96'],
+  dock: ['corne_puck_dock_print.stl|b4b4b4'],
+  coupon: ['corne_puck_dock_fit_coupon.stl|b4b4b4'],
 };
 const captions = {
   assembly: 'Green: printed dock. Dark: your existing puck. Pale: upstream Corne outline and illustrative keycaps; not a measured Keebart fit model.',

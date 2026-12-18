@@ -15,8 +15,8 @@ const files = {
   suspended: [...components, ...references]
     .map(([name, color]) => `suspended_${name}.stl|${color}`),
   attachment: components.map(([name, color]) => `preview_${name}.stl|${color}`),
-  print: ['print_plate.stl|aaba96'],
-  coupon: ['fit_coupon.stl|aaba96'],
+  print: ['print_plate.stl|b4b4b4'],
+  coupon: ['fit_coupon.stl|b4b4b4'],
 };
 const captions = {
   flat: 'Keyboard level on its own feet. The two puck soles meet the same desk plane; the thin clamp lip and screws stay above it. The puck keeps its 15° angle. Pale keyboard and foot positions are illustrative.',
