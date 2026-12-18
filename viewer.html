@@ -15,26 +15,27 @@
   header {
     position: fixed;
     top: 0; left: 0; right: 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    padding: 0.75rem 1rem;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #fff;
+    border-bottom: 1px solid #000;
     z-index: 10;
-    pointer-events: none;
   }
-  header a, header span { pointer-events: auto; }
-  header a {
-    color: #000;
-    text-decoration: none;
-    font-size: 0.95rem;
-  }
-  header a:hover { text-decoration: underline; }
-  #status {
-    color: #666;
-    font-size: 0.9rem;
-  }
-  #downloads { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid #000; border-radius: 10px;
+         font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; color: #000; background: #fff; white-space: nowrap; cursor: pointer; }
+  .btn.solid { background: #000; color: #fff; }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+  #status { color: #000; font-size: 0.95rem; font-weight: 500; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #files-panel { position: fixed; top: 62px; right: 12px; width: min(440px, calc(100vw - 24px)); max-height: 65vh; overflow: auto;
+                 background: #fff; border: 1px solid #000; border-radius: 12px; padding: 6px 16px 10px; z-index: 11; }
+  #files-panel h2 { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #666; margin: 10px 0 4px; }
+  .frow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid #e4e4e4; }
+  .frow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+  .frow .btn { padding: 5px 10px; font-size: 13px; }
+  body.embedded #files-panel { display: none; }
   body.embedded header { display: none; }
   #drop-overlay {
     position: fixed;
@@ -55,10 +56,11 @@
 <body>
   <div id="canvas-wrap"></div>
   <header>
-    <a href="index.html">&larr; rocklabs.rocks</a>
+    <a class="btn" id="back" href="index.html">← Back</a>
     <span id="status"></span>
-    <span id="downloads"></span>
+    <button class="btn solid" id="files-btn" type="button" hidden>Files</button>
   </header>
+  <div id="files-panel" hidden><h2>Files in this view</h2><div id="downloads"></div></div>
   <div id="drop-overlay">drop your STL file</div>
 
   <script type="importmap">
@@ -78,6 +80,13 @@
     const wrap = document.getElementById('canvas-wrap');
     const status = document.getElementById('status');
     const downloads = document.getElementById('downloads');
+    const filesBtn = document.getElementById('files-btn');
+    const filesPanel = document.getElementById('files-panel');
+    filesBtn.addEventListener('click', () => { filesPanel.hidden = !filesPanel.hidden; });
+    const backBtn = document.getElementById('back');
+    let sameSite = false;
+    try { sameSite = document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+    backBtn.addEventListener('click', e => { if (sameSite && history.length > 1) { e.preventDefault(); history.back(); } });
     const params = new URLSearchParams(location.search);
     const embedded = params.has('embed');
     if (embedded) document.body.classList.add('embedded');
@@ -159,7 +168,7 @@
       controls.update();
       status.textContent = name;
       status.dataset.loaded = 'true';
-      document.title = name + ' — rocklabs.rocks';
+      document.title = name + ' - rocklabs.rocks';
       tellParent('loaded', { name });
     }
 
@@ -184,12 +193,16 @@
         const { url, color } = entries[i];
         if (result.status === 'rejected') { failures.push(url); return; }
         addGeometry(result.value, color);
-        const dl = document.createElement('a');
-        dl.href = url;
-        dl.download = url.split('/').pop().split('?')[0];
-        dl.textContent = '⬇ download ' + dl.download;
-        downloads.appendChild(dl);
+        const file = url.split('?')[0], nm = file.split('/').pop();
+        const row = Object.assign(document.createElement('div'), { className: 'frow' });
+        const label = Object.assign(document.createElement('span'), { textContent: nm, title: file });
+        const v = Object.assign(document.createElement('a'), { className: 'btn', href: `file.html?f=${encodeURIComponent(file)}`, textContent: 'View' });
+        const dl = Object.assign(document.createElement('a'), { className: 'btn', href: url, download: nm, textContent: '↓', title: 'Download' });
+        row.append(label, v, dl);
+        downloads.appendChild(row);
       });
+      filesBtn.hidden = !downloads.children.length;
+      filesBtn.textContent = `Files (${downloads.children.length})`;
       if (group.children.length) fitView(params.get('label') || entries.map(({ url }) => url.split('/').pop().split('?')[0]).join(' + '));
       if (failures.length) {
         status.textContent = 'could not load ' + failures.join(', ');
@@ -199,7 +212,7 @@
     }
 
     if (params.getAll('model').length) loadURLs(params.getAll('model'));
-    else status.textContent = 'no model loaded — drop an .stl file here';
+    else status.textContent = 'no model loaded - drop an .stl file here';
 
     // drag & drop local STL files
     let dragDepth = 0;

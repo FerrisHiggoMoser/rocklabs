@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>file - rocklabs.rocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
+<style>
+  /* rocklabs.rocks file viewer: black and white, Ubuntu */
+  :root { color-scheme: light; --ink:#000; --paper:#fff; --muted:#666; --soft:#f2f2f2; --hair:#e4e4e4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper);
+         display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+  .bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center;
+         padding: 12px 18px; padding-top: max(12px, env(safe-area-inset-top)); border-bottom: 1px solid var(--ink); background: var(--paper); z-index: 5; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border: 1px solid var(--ink); border-radius: 10px;
+         font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink); background: var(--paper); white-space: nowrap; cursor: pointer; }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .title { min-width: 0; text-align: center; }
+  .title strong { display: block; font-weight: 500; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .title span { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #view { flex: 1; position: relative; min-height: 0; overflow: auto; }
+  .stage { position: absolute; inset: 0; touch-action: none; }
+  .stage canvas { display: block; }
+  .hud { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: var(--muted); background: #ffffffe6; padding: 4px 9px; border-radius: 6px; pointer-events: none; }
+  .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 24px; font-size: 15px; }
+  .center b { color: var(--ink); font-weight: 500; }
+  .doc { max-width: 860px; margin: 0 auto; padding: 30px 22px 70px; line-height: 1.65; overflow-wrap: anywhere; }
+  .doc h1 { font-size: 34px; line-height: 1.15; letter-spacing: -1px; margin: 0 0 18px; }
+  .doc h2 { font-size: 22px; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid var(--ink); }
+  .doc h3 { font-size: 17px; margin: 24px 0 8px; }
+  .doc a { color: var(--ink); text-underline-offset: 3px; }
+  .doc code { font-family: "Ubuntu Mono", ui-monospace, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 0.95em; }
+  .doc pre { background: var(--soft); padding: 14px 16px; border-radius: 10px; overflow: auto; }
+  .doc pre code { background: none; padding: 0; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+  .doc th, .doc td { text-align: left; padding: 7px 12px 7px 0; border-top: 1px solid var(--hair); vertical-align: top; }
+  .doc th { border-top: 1px solid var(--ink); font-weight: 500; }
+  .doc img { max-width: 100%; }
+  .doc blockquote { margin: 0; padding-left: 16px; border-left: 2px solid var(--ink); color: #333; }
+  .code { font-family: "Ubuntu Mono", ui-monospace, monospace; font-size: 13.5px; line-height: 1.55; margin: 0; padding: 18px 0 40px; counter-reset: ln; min-width: max-content; }
+  .code .l { display: block; padding: 0 22px 0 66px; position: relative; white-space: pre; }
+  .code .l::before { counter-increment: ln; content: counter(ln); position: absolute; left: 0; width: 48px; text-align: right; color: #aaa; }
+  .code .k { font-weight: 700; } .code .s { color: #444; } .code .n { color: #000; } .code .c { color: #888; font-style: italic; }
+  .imgwrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: var(--paper); }
+  .imgwrap img { max-width: 100%; max-height: 100%; border: 1px solid var(--hair); }
+  .zip { max-width: 900px; margin: 0 auto; padding: 26px 20px 60px; }
+  .zip h2 { font-size: 13px; font-weight: 500; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin: 26px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .sz { color: var(--muted); font-size: 13px; }
+  .row .btn { padding: 6px 11px; font-size: 13px; }
+  .subbar { display: flex; gap: 10px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--hair); font-size: 14px; }
+  .subbar span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 600px) {
+    .bar { padding: 10px 12px; gap: 8px; }
+    .btn { padding: 8px 11px; font-size: 13px; }
+    .title strong { font-size: 14px; }
+    .row { grid-template-columns: minmax(0, 1fr) auto; }
+    .row .sz { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <a class="btn" id="back" href="index.html">← Back</a>
+    <div class="title"><strong id="name">file</strong><span id="meta">loading…</span></div>
+    <a class="btn solid" id="download" href="#" download>Download ↓</a>
+  </header>
+  <main id="view"><div class="center">Loading…</div></main>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/vendor/three/three.module.js",
+      "three/addons/controls/OrbitControls.js": "./assets/vendor/three/OrbitControls.js",
+      "three/addons/loaders/STLLoader.js": "./assets/vendor/three/STLLoader.js",
+      "three/addons/loaders/3MFLoader.js": "./assets/vendor/three/3MFLoader.js"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+    import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+    import * as fflate from './assets/vendor/libs/fflate.module.js';
+    import { marked } from './assets/vendor/marked/marked.esm.js';
+
+    const $ = id => document.getElementById(id);
+    const view = $('view');
+    const params = new URLSearchParams(location.search);
+    const path = params.get('f') || '';
+    const label = params.get('label');
+
+    // only files from this site
+    const safe = p => p && !p.startsWith('/') && !p.includes('..') && !p.includes(':') && !p.includes('\\');
+    const base = p => p.split('?')[0].split('#')[0];
+    const nameOf = p => decodeURIComponent(base(p).split('/').pop());
+    const extOf = p => (nameOf(p).match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+    const human = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B';
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const KIND = { stl: '3D model', '3mf': '3D project', step: 'CAD (STEP)', stp: 'CAD (STEP)', zip: 'Zip kit', md: 'Guide', json: 'Data',
+                   py: 'Python', txt: 'Text', svg: 'Drawing', png: 'Image', jpg: 'Image', jpeg: 'Image', webp: 'Image', gif: 'Image' };
+
+    // ---------------------------------------------------------------- back
+    const from = params.get('from');
+    const back = $('back');
+    back.href = from && safe(from) ? from : 'index.html';
+    let sameSite = false;
+    try { sameSite = document.referrer && new URL(document.referrer).origin === location.origin; } catch {}
+    back.addEventListener('click', e => { if (sameSite && history.length > 1) { e.preventDefault(); history.back(); } });
+
+    // ---------------------------------------------------------------- 3D
+    let disposeStage = null;
+    function stage() {
+      if (disposeStage) disposeStage();
+      view.replaceChildren();
+      const wrap = Object.assign(document.createElement('div'), { className: 'stage' });
+      const hud = Object.assign(document.createElement('div'), { className: 'hud' });
+      view.append(wrap, hud);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xffffff);
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000);
+      camera.up.set(0, 0, 1);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      wrap.appendChild(renderer.domElement);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 1.2));
+      const dir = new THREE.DirectionalLight(0xffffff, 1.5); dir.position.set(1, 1, 1); scene.add(dir);
+      const group = new THREE.Group(); scene.add(group);
+      const size = () => { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix(); };
+      const ro = new ResizeObserver(size); ro.observe(wrap); size();
+      let running = true;
+      (function loop() { if (!running) return; controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+      disposeStage = () => { running = false; ro.disconnect(); renderer.dispose(); disposeStage = null; };
+      function fit() {
+        const box = new THREE.Box3().setFromObject(group);
+        if (box.isEmpty()) return;
+        const center = box.getCenter(new THREE.Vector3()), dims = box.getSize(new THREE.Vector3());
+        group.position.sub(center);
+        const half = dims.clone().multiplyScalar(0.5);
+        const direction = new THREE.Vector3(-0.40, -0.65, 0.75).normalize();
+        camera.position.copy(direction); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+        const tanV = Math.tan(camera.fov * Math.PI / 360); let dist = 1;
+        for (const x of [-half.x, half.x]) for (const y of [-half.y, half.y]) for (const z of [-half.z, half.z]) {
+          const c = new THREE.Vector3(x, y, z), depth = c.dot(direction);
+          dist = Math.max(dist, depth + Math.abs(c.dot(right)) / (tanV * camera.aspect), depth + Math.abs(c.dot(up)) / tanV);
+        }
+        dist *= 1.15;
+        camera.position.copy(direction).multiplyScalar(dist); camera.near = dist / 100; camera.far = dist * 100; camera.updateProjectionMatrix();
+        controls.target.set(0, 0, 0); controls.update();
+        hud.textContent = `${dims.x.toFixed(1)} × ${dims.y.toFixed(1)} × ${dims.z.toFixed(1)} mm · drag to turn, pinch or scroll to zoom`;
+      }
+      const grey = () => new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.65, metalness: 0.1 });
+      return { group, fit, grey, hud };
+    }
+
+    function showSTL(buf) {
+      const s = stage(), g = new STLLoader().parse(buf); g.computeVertexNormals();
+      s.group.add(new THREE.Mesh(g, s.grey())); s.fit();
+    }
+    function show3MF(buf) {
+      const s = stage(), obj = new ThreeMFLoader().parse(buf);
+      obj.traverse(o => { if (o.isMesh) o.material = s.grey(); });
+      s.group.add(obj); s.fit();
+    }
+    let occtPromise = null;
+    function occt() {
+      occtPromise ||= new Promise((res, rej) => {
+        const sc = Object.assign(document.createElement('script'), { src: 'assets/vendor/occt/occt-import-js.js' });
+        sc.onload = () => occtimportjs({ locateFile: f => 'assets/vendor/occt/' + f }).then(res, rej);
+        sc.onerror = () => rej(new Error('could not load the STEP reader'));
+        document.head.appendChild(sc);
+      });
+      return occtPromise;
+    }
+    async function showSTEP(buf) {
+      center('Opening the CAD file…', 'The STEP reader loads the first time (about 7 MB).');
+      const o = await occt();
+      const r = o.ReadStepFile(new Uint8Array(buf), null);
+      if (!r || !r.success || !r.meshes.length) throw new Error('this STEP file has no shapes to show');
+      const s = stage();
+      for (const m of r.meshes) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(m.attributes.position.array, 3));
+        if (m.attributes.normal) g.setAttribute('normal', new THREE.Float32BufferAttribute(m.attributes.normal.array, 3));
+        if (m.index) g.setIndex(Array.from(m.index.array));
+        if (!m.attributes.normal) g.computeVertexNormals();
+        s.group.add(new THREE.Mesh(g, s.grey()));
+      }
+      s.fit();
+      s.hud.textContent = `${r.meshes.length} part${r.meshes.length === 1 ? '' : 's'} · ` + s.hud.textContent;
+    }
+
+    // ---------------------------------------------------------------- documents
+    function center(title, sub = '') {
+      if (disposeStage) disposeStage();
+      view.innerHTML = `<div class="center"><div><b>${esc(title)}</b>${sub ? '<br>' + esc(sub) : ''}</div></div>`;
+    }
+    function resolve(dir, href) {
+      const parts = (dir ? dir.split('/') : []);
+      for (const seg of href.split('/')) {
+        if (seg === '..') parts.pop(); else if (seg !== '.' && seg !== '') parts.push(seg);
+      }
+      return parts.join('/');
+    }
+    function showMarkdown(text, filePath) {
+      if (disposeStage) disposeStage();
+      const doc = Object.assign(document.createElement('article'), { className: 'doc' });
+      doc.innerHTML = marked.parse(text);
+      const dir = base(filePath).split('/').slice(0, -1).join('/');
+      for (const a of doc.querySelectorAll('a[href]')) {
+        const href = a.getAttribute('href');
+        if (/^(#|mailto:)/i.test(href)) continue;
+        if (/^[a-z]+:|^\/\//i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; continue; }
+        const target = resolve(dir, decodeURIComponent(base(href)));
+        a.href = /\.[a-z0-9]+$/i.test(target) && !/\.html?$/i.test(target)
+          ? `file.html?f=${encodeURIComponent(target)}&from=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}`
+          : target;
+      }
+      for (const img of doc.querySelectorAll('img[src]')) {
+        const src = img.getAttribute('src');
+        if (!/^[a-z]+:|^\/\//i.test(src)) img.src = resolve(dir, src);
+      }
+      view.replaceChildren(doc);
+    }
+    function showCode(text, kind) {
+      if (disposeStage) disposeStage();
+      let html = esc(text.replace(/\r\n/g, '\n').replace(/\n$/, ''));
+      if (kind === 'json') {
+        html = html.replace(/(&quot;|")((?:[^"\\]|\\.)*?)"(\s*:)?/g, (m, q, s, colon) => colon ? `<span class="k">"${s}"</span>${colon}` : `<span class="s">"${s}"</span>`);
+      } else if (kind === 'py') {
+        html = html.split('\n').map(l => l.replace(/(#.*)$/, '<span class="c">$1</span>')).join('\n')
+                   .replace(/\b(def|class|import|from|return|if|elif|else|for|while|in|not|and|or|with|as|try|except|raise|None|True|False|lambda|yield)\b/g, '<span class="k">$1</span>');
+      }
+      const pre = Object.assign(document.createElement('pre'), { className: 'code' });
+      pre.innerHTML = html.split('\n').map(l => `<span class="l">${l || ' '}</span>`).join('');
+      view.replaceChildren(pre);
+    }
+    function showImage(url) {
+      if (disposeStage) disposeStage();
+      view.innerHTML = '';
+      const w = Object.assign(document.createElement('div'), { className: 'imgwrap' });
+      w.appendChild(Object.assign(document.createElement('img'), { src: url, alt: nameOf(path) }));
+      view.appendChild(w);
+    }
+
+    // ---------------------------------------------------------------- zip kits
+    function showZip(buf) {
+      const entries = Object.entries(fflate.unzipSync(new Uint8Array(buf))).filter(([n]) => !n.endsWith('/'));
+      const groups = {};
+      for (const [n, d] of entries) { const k = KIND[extOf(n)] || 'Other files'; (groups[k] ||= []).push([n, d]); }
+      const order = ['3D model', '3D project', 'CAD (STEP)', 'Guide', 'Data', 'Drawing', 'Image', 'Python', 'Text', 'Other files'];
+      function list() {
+        if (disposeStage) disposeStage();
+        const box = Object.assign(document.createElement('div'), { className: 'zip' });
+        box.innerHTML = `<p style="margin:0;color:var(--muted)">${entries.length} files in this kit. Tap one to look at it.</p>`;
+        for (const k of order.filter(k => groups[k])) {
+          const h = document.createElement('h2'); h.textContent = k === '3D model' ? 'Print files (STL)' : k; box.appendChild(h);
+          for (const [n, d] of groups[k].sort()) {
+            const row = Object.assign(document.createElement('div'), { className: 'row' });
+            const nm = Object.assign(document.createElement('span'), { className: 'nm', textContent: n.split('/').pop(), title: n });
+            const sz = Object.assign(document.createElement('span'), { className: 'sz', textContent: human(d.length) });
+            const actions = document.createElement('span'); actions.style.display = 'flex'; actions.style.gap = '6px';
+            const v = Object.assign(document.createElement('button'), { className: 'btn', textContent: 'View' });
+            v.onclick = () => openEntry(n, d);
+            const dl = Object.assign(document.createElement('a'), { className: 'btn', textContent: '↓', title: 'Download', download: n.split('/').pop(),
+                                                                   href: URL.createObjectURL(new Blob([d])) });
+            actions.append(v, dl); row.append(nm, sz, actions); box.appendChild(row);
+          }
+        }
+        view.replaceChildren(box);
+      }
+      async function openEntry(n, d) {
+        await render(n, d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength), null);
+        const sub = Object.assign(document.createElement('div'), { className: 'subbar' });
+        const b = Object.assign(document.createElement('button'), { className: 'btn', textContent: '← Kit contents' });
+        b.style.padding = '6px 11px'; b.style.fontSize = '13px'; b.onclick = list;
+        sub.append(b, Object.assign(document.createElement('span'), { textContent: n }));
+        if (view.querySelector('.stage')) { sub.style.position = 'absolute'; sub.style.top = '0'; sub.style.left = '0'; sub.style.right = '0'; sub.style.background = '#fff'; sub.style.zIndex = '2'; }
+        view.prepend(sub);
+      }
+      list();
+    }
+
+    // ---------------------------------------------------------------- dispatch
+    async function render(name, buf, url) {
+      const ext = extOf(name), text = () => new TextDecoder().decode(buf);
+      try {
+        if (ext === 'stl') return showSTL(buf);
+        if (ext === '3mf') return show3MF(buf);
+        if (ext === 'step' || ext === 'stp') return await showSTEP(buf);
+        if (ext === 'zip') return showZip(buf);
+        if (ext === 'md' || ext === 'markdown') return showMarkdown(text(), url || name);
+        if (ext === 'json') { let t = text(); try { t = JSON.stringify(JSON.parse(t), null, 2); } catch {} return showCode(t, 'json'); }
+        if (['py', 'txt', 'csv', 'js', 'css', 'html', 'yml', 'yaml', 'toml', 'ini', 'gitignore'].includes(ext)) return showCode(text(), ext);
+        if (['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext))
+          return showImage(url || URL.createObjectURL(new Blob([buf], { type: ext === 'svg' ? 'image/svg+xml' : 'image/' + ext })));
+        center('No preview for this kind of file.', 'Use Download to save it.');
+      } catch (e) {
+        center('Could not show this file.', (e && e.message ? e.message + '. ' : '') + 'Use Download to save it.');
+      }
+    }
+
+    async function main() {
+      if (!safe(path)) { $('name').textContent = 'No file'; $('meta').textContent = ''; $('download').hidden = true; return center('No file chosen.'); }
+      const name = nameOf(path), ext = extOf(path);
+      $('name').textContent = label || name;
+      document.title = `${label || name} - rocklabs.rocks`;
+      const dl = $('download'); dl.href = path; dl.download = name;
+      let buf;
+      try {
+        const r = await fetch(path);
+        if (!r.ok) throw new Error(r.status);
+        buf = await r.arrayBuffer();
+      } catch { $('meta').textContent = 'not found'; return center('This file could not be found.'); }
+      $('meta').textContent = `${KIND[ext] || ext.toUpperCase() || 'File'} · ${human(buf.byteLength)}${label ? ' · ' + name : ''}`;
+      await render(name, buf, path);
+    }
+    main();
+  </script>
+</body>
+</html>
