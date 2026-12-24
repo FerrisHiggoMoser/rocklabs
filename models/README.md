@@ -1,20 +1,34 @@
-# Corne tenting stand
+# Corne Choc Pro tenting stand
 
-[Model in the viewer](../viewer.html?model=models/corne_tent_stand_20deg.stl)
+[Both stands in the viewer](corne_choc_pro_stand_print_plate.stl) · [Generator](../cad/work/generate_corne_choc_pro_stand.py)
 
-An open wedge that tents one 6-column Corne half at 20°: the inner (thumb) edge
-sits 51 mm up, and an 8 mm lip on the low outer edge stops the half sliding off.
-It holds the board by its underside, not its outline, so any half up to 140 mm
-across fits; the Keebart Corne v4 half used elsewhere here is 136.4 × 95.6 mm.
-No magnets, no supports.
+A left and a right stand for the Keebart Corne Choc Pro, the 6-column version with the
+extra Tab / Shift / Esc column. They tent each half at 20°, with the inner (thumb) edge
+50 mm up. No magnets, no supports.
 
-- `corne_tent_stand_20deg.stl`: one stand, 136 × 80 × 51 mm. Print two and turn
-  one around for the other half.
-- `corne_tent_stand_a1mini_bambu.3mf`: Bambu Studio project for the A1 mini with
-  both stands on one plate (0.20 mm Strength, 6 walls, 25 % infill, no supports).
+- The stand follows the outline of the case and is as long as the case. All four rubber
+  feet of the keyboard stand on their own post.
+- A 7 mm lip along the outer edge and round the front outer corner stops the half
+  sliding down. The back and the inner edge stay open, so both USB-C plugs are free.
+- Keebart gives 139 × 98 mm per half. The aluminium case in their 3D model is 3.1 mm
+  bigger, but only at the back and the inner edge, so the same stand fits both.
+- Recesses underneath take stick-on rubber feet up to 10.6 mm across. Without them the
+  stand can slide on a smooth desk.
 
-Stick rubber feet underneath; rubber or felt on the rib tops adds grip. This is
-a CAD prototype that has not yet been printed.
+Files:
+
+- `corne_choc_pro_stand_a1mini_bambu.3mf`: Bambu Studio project for the A1 mini with both
+  stands on one plate (0.20 mm Strength, PLA, no supports, about 3.5 h and 100 g).
+- `corne_choc_pro_stand_print_plate.stl`: the same plate as an STL, 171 × 171 mm.
+- `corne_choc_pro_stand_left.stl`, `corne_choc_pro_stand_right.stl`: one stand each,
+  153 × 88 × 50 mm.
+- `corne_choc_pro_stand_dimensions.json`: sizes and the fit checks.
+
+This is a CAD prototype that has not yet been printed. The keyboard was measured from
+Keebart's own 3D models, which they call illustrative.
+
+`corne_tent_stand_20deg.stl` and `corne_tent_stand_a1mini_bambu.3mf` are the earlier
+stand, a plain 136 × 80 mm wedge that does not follow the case.
 
 # Flat and suspended attachment
 

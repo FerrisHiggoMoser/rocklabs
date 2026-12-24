@@ -1,0 +1,82 @@
+{
+  "status": "CAD prototype, not yet test-printed; keyboard measured from Keebart's illustrative 3D models",
+  "units": "mm",
+  "derived": {
+    "stand_size": [
+      153.0,
+      88.4,
+      50.0
+    ],
+    "tilt_degrees": 20.0,
+    "inner_edge_height": 50.0,
+    "volume_cm3_each": 50.1,
+    "stick_on_foot_max_diameter": 10.6
+  },
+  "checks": [
+    {
+      "name": "plastic case only touches at its feet and the lip",
+      "pass": true,
+      "detail": "138.5 x 97.9 mm case, 0.000 mm3 overlap, also 0.5 mm off position"
+    },
+    {
+      "name": "plastic case is stopped by the lip",
+      "pass": true,
+      "detail": "down the slope and towards you"
+    },
+    {
+      "name": "plastic case: all four feet land on their posts",
+      "pass": true,
+      "detail": "at least 100 % of each foot, also 0.6 mm off position"
+    },
+    {
+      "name": "plastic case: both USB-C plugs are clear",
+      "pass": true,
+      "detail": "2.4 mm around a 12.5 x 7 mm plug"
+    },
+    {
+      "name": "aluminium case only touches at its feet and the lip",
+      "pass": true,
+      "detail": "141.6 x 100.9 mm case, 0.000 mm3 overlap, also 0.5 mm off position"
+    },
+    {
+      "name": "aluminium case is stopped by the lip",
+      "pass": true,
+      "detail": "down the slope and towards you"
+    },
+    {
+      "name": "aluminium case: all four feet land on their posts",
+      "pass": true,
+      "detail": "at least 92 % of each foot, also 0.6 mm off position"
+    },
+    {
+      "name": "aluminium case: both USB-C plugs are clear",
+      "pass": true,
+      "detail": "4.2 mm around a 12.5 x 7 mm plug"
+    },
+    {
+      "name": "cannot tip over while typing",
+      "pass": true,
+      "detail": "every key press lands at least 1.8 mm inside the footprint"
+    },
+    {
+      "name": "left stand is one closed solid",
+      "pass": true,
+      "detail": "50.1 cm3"
+    },
+    {
+      "name": "right stand is one closed solid",
+      "pass": true,
+      "detail": "50.1 cm3"
+    },
+    {
+      "name": "prints without supports",
+      "pass": true,
+      "detail": "only the rounded window tips (50 mm2) are flatter than 40 degrees"
+    },
+    {
+      "name": "both stands fit one A1 mini plate",
+      "pass": true,
+      "detail": "171 x 171 mm, 3.0 mm apart"
+    }
+  ]
+}

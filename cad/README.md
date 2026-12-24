@@ -14,6 +14,9 @@ CadQuery scripts and exported models for the Cirque TM040040 trackpad enclosure 
   ring for an elevated keyboard; does not modify the original dock or puck
 - `outputs/corne_suspended/` — three-part print plate, individual STLs/STEPs,
   fit coupon, assembly, print kit and [fit/load-test guide](outputs/corne_suspended/README.md)
+- `work/generate_corne_choc_pro_stand.py` — left and right tenting stand for the Corne
+  Choc Pro; writes the STLs, the A1 mini print plate and a report of its fit checks
+  straight to `../models/`. Needs `manifold3d` and `trimesh`, not CadQuery
 - `corne_case.json` / `work/generate_corne_case.py` — one-piece neoprene tube case for
   both keyboard halves that folds like a book, one elastic strap, no puck; render models,
   a cutting diagram and the dimension report go to `outputs/corne_case/`

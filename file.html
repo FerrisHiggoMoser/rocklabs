@@ -168,8 +168,12 @@
       s.group.add(new THREE.Mesh(g, s.grey())); s.fit();
     }
     function show3MF(buf) {
-      const s = stage(), obj = new ThreeMFLoader().parse(buf);
-      obj.traverse(o => { if (o.isMesh) o.material = s.grey(); });
+      // The loader needs the part files before the main model that points at them; Bambu Studio writes them after it.
+      const isMain = n => /^3D\/[^/]+\.model$/.test(n);
+      const files = Object.entries(fflate.unzipSync(new Uint8Array(buf))).filter(([n]) => /^(3D|_rels)\/./.test(n) && !n.endsWith('/'));
+      files.sort(([a], [b]) => isMain(a) - isMain(b));
+      const s = stage(), obj = new ThreeMFLoader().parse(fflate.zipSync(Object.fromEntries(files), { level: 0 }).buffer);
+      obj.traverse(o => { if (o.isMesh) { o.material = s.grey(); o.material.flatShading = true; } });   // these meshes come without normals
       s.group.add(obj); s.fit();
     }
     let occtPromise = null;
